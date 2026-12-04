@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release --logger "console;verbosity=normal"
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack
+        run: docker compose up -d --build
+      - name: Place an order through the gateway and wait for the saga to settle
+        run: |
+          for i in $(seq 1 60); do curl -fs localhost:8080/catalog/health && break; sleep 2; done
+          PRODUCT=$(curl -fs "localhost:8080/catalog/api/products?search=Keyboard" | jq -r '.items[0].id')
+          ORDER=$(curl -fs localhost:8080/ordering/api/orders -H 'content-type: application/json' \
+            -d "{\"customerEmail\":\"ci@example.com\",\"lines\":[{\"productId\":\"$PRODUCT\",\"quantity\":2}]}" | jq -r .id)
+          for i in $(seq 1 30); do
+            STATUS=$(curl -fs localhost:8080/ordering/api/orders/$ORDER | jq -r .status)
+            echo "order $ORDER: $STATUS"
+            [ "$STATUS" = "Confirmed" ] && exit 0
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - if: always()
+        run: docker compose down -v

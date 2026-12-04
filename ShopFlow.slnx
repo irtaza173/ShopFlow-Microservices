@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Gateway/Gateway.csproj" />
+  </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/ShopFlow.Messaging/ShopFlow.Messaging.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="src/Services/Catalog.API/Catalog.API.csproj" />
+    <Project Path="src/Services/Ordering.API/Ordering.API.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShopFlow.Tests/ShopFlow.Tests.csproj" />
+  </Folder>
+</Solution>

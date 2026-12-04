@@ -1,0 +1,60 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672" # management UI: http://localhost:15672 (guest/guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  catalog:
+    build:
+      context: .
+      args:
+        PROJECT: src/Services/Catalog.API/Catalog.API.csproj
+        DLL: Catalog.API.dll
+    environment:
+      RabbitMq__Host: rabbitmq
+      ConnectionStrings__Catalog: Data Source=/data/catalog.db
+    volumes:
+      - catalog-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  ordering:
+    build:
+      context: .
+      args:
+        PROJECT: src/Services/Ordering.API/Ordering.API.csproj
+        DLL: Ordering.API.dll
+    environment:
+      RabbitMq__Host: rabbitmq
+      ConnectionStrings__Ordering: Data Source=/data/ordering.db
+    volumes:
+      - ordering-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: .
+      args:
+        PROJECT: src/Gateway/Gateway.csproj
+        DLL: Gateway.dll
+    environment:
+      ReverseProxy__Clusters__catalog__Destinations__d1__Address: http://catalog:8080/
+      ReverseProxy__Clusters__ordering__Destinations__d1__Address: http://ordering:8080/
+    ports:
+      - "8080:8080"
+    depends_on:
+      - catalog
+      - ordering
+
+volumes:
+  catalog-data:
+  ordering-data:
