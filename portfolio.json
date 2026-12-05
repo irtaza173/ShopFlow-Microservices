@@ -1,0 +1,16 @@
+{
+  "$schema_note": "Read by irtaza-portfolio.vercel.app. Delete this file to hide the project there.",
+  "show": true,
+  "order": 6,
+  "title": "ShopFlow",
+  "subtitle": "Event-driven microservices",
+  "description": "E-commerce backend where .NET services talk only through RabbitMQ events behind a YARP gateway, with all-or-nothing stock reservation.",
+  "tags": [
+    ".NET 10",
+    "RabbitMQ",
+    "YARP",
+    "Docker Compose"
+  ],
+  "stack": ".NET",
+  "image": "docs/card.webp"
+}
