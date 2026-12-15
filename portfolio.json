@@ -4,7 +4,7 @@
   "order": 6,
   "title": "ShopFlow",
   "subtitle": "Event-driven microservices",
-  "description": "E-commerce backend where .NET services talk only through RabbitMQ events behind a YARP gateway, with all-or-nothing stock reservation.",
+  "description": "Order-processing backend where .NET services talk only through RabbitMQ events behind a YARP gateway, with all-or-nothing stock reservation.",
   "tags": [
     ".NET 10",
     "RabbitMQ",
